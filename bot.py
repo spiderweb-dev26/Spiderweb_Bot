@@ -134,7 +134,6 @@ async def handle_button_clicks(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         
     elif query.data == "inquire":
-        # Updated to provide an instant, detailed description instead of waiting for a message
         inquiry_text = (
             "❓ *Detailed Package Descriptions*\n\n"
             "Here is exactly what is included in each of our tiers:\n\n"
@@ -290,7 +289,17 @@ if __name__ == '__main__':
     
     if WEBHOOK_URL:
         logger.info(f"Starting Webhook on port {PORT}...")
-        app.run_webhook(listen="0.0.0.0", port=PORT, secret_token="SPIDERWEB_SECRET", webhook_url=f"{WEBHOOK_URL}/webhook")
+        
+        # Clean up the URL just in case a slash was added by accident
+        clean_url = WEBHOOK_URL.rstrip('/')
+        
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=PORT,
+            secret_token="SPIDERWEB_SECRET",
+            webhook_url=f"{clean_url}/webhook",
+            drop_pending_updates=True
+        )
     else:
         logger.info("Starting local polling...")
         asyncio.run(init_db())
